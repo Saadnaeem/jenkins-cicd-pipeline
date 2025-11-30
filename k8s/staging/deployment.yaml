@@ -1,0 +1,69 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nodejs-microservice
+  namespace: staging
+  labels:
+    app: nodejs-microservice
+    environment: staging
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: nodejs-microservice
+  template:
+    metadata:
+      labels:
+        app: nodejs-microservice
+        environment: staging
+    spec:
+      containers:
+      - name: app
+        image: myorg/nodejs-app:IMAGE_TAG
+        ports:
+        - containerPort: 3000
+          name: http
+        env:
+        - name: NODE_ENV
+          value: "staging"
+        - name: PORT
+          value: "3000"
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "200m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 3000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 3000
+          initialDelaySeconds: 10
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+      imagePullSecrets:
+      - name: docker-registry-secret
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nodejs-microservice
+  namespace: staging
+spec:
+  type: LoadBalancer
+  selector:
+    app: nodejs-microservice
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 3000

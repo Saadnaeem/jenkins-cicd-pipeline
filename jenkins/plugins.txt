@@ -1,0 +1,16 @@
+git:latest
+workflow-aggregator:latest
+docker-workflow:latest
+kubernetes:latest
+configuration-as-code:latest
+job-dsl:latest
+pipeline-stage-view:latest
+blueocean:latest
+github:latest
+slack:latest
+sonar:latest
+email-ext:latest
+credentials-binding:latest
+timestamper:latest
+ansicolor:latest
+pipeline-utility-steps:latest
